@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useUser } from "../hooks/UseUser";
+// import { useUser } from "../hooks/UseUser";
 import Container from "./Container";
 import Input from "./Input";
 
@@ -30,6 +30,7 @@ const ReposSearch = () => {
             {filters.map((filter) => (
               <span
                 key={filter}
+                onClick={() => setFilterSelected(filter)}
                 className={`px-3 py-1 border border-border rounded-lg text-xs ${
                   filterSelected === filter
                     ? "bg-foreground text-white"
