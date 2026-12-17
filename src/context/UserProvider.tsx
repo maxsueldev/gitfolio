@@ -105,11 +105,6 @@ interface GitHubReposData {
   languages: ILanguage[];
 }
 
-interface ISearchRepos {
-  filter: string;
-  value: string;
-}
-
 interface UserProviderProps {
   children: ReactNode;
 }
