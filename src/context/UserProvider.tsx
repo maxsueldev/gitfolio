@@ -65,6 +65,12 @@ export interface IUserContext {
   setLanguages: Dispatch<SetStateAction<ILanguage[]>>;
   repositories: IGitHubRepository[];
   setRepositories: Dispatch<SetStateAction<IGitHubRepository[]>>;
+  filteredRepositories: IGitHubRepository[];
+  searchRepos: (
+    filter: string,
+    value: string,
+    hasHomepage?: boolean | null,
+  ) => IGitHubRepository[];
 }
 
 interface GitHubUserData {
@@ -99,6 +105,15 @@ interface GitHubReposData {
   languages: ILanguage[];
 }
 
+interface ISearchRepos {
+  filter: string;
+  value: string;
+}
+
+interface UserProviderProps {
+  children: ReactNode;
+}
+
 const getLanguages = (repositories: IGitHubRepository[]): ILanguage[] => {
   const languageCounts: Record<string, number> = {};
 
@@ -124,10 +139,6 @@ const getLanguages = (repositories: IGitHubRepository[]): ILanguage[] => {
     .slice(0, 9);
 };
 
-interface UserProviderProps {
-  children: ReactNode;
-}
-
 export const UserProvider = ({ children }: UserProviderProps) => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -147,6 +158,9 @@ export const UserProvider = ({ children }: UserProviderProps) => {
 
   const [languages, setLanguages] = useState<ILanguage[]>([]);
   const [repositories, setRepositories] = useState<IGitHubRepository[]>([]);
+  const [filteredRepositories, setFilteredRepositories] = useState<
+    IGitHubRepository[]
+  >([]);
 
   const fetchUserData = useCallback(
     async (username: string, signal: AbortSignal) => {
@@ -191,7 +205,7 @@ export const UserProvider = ({ children }: UserProviderProps) => {
 
       while (hasMoreRepositories) {
         const response = await fetch(
-          `${GITHUB_API_URL}/users/${encodeURIComponent(username)}/repos?per_page=10&page=${page}`,
+          `${GITHUB_API_URL}/users/${encodeURIComponent(username)}/repos?per_page=100&page=${page}`,
           { signal },
         );
 
@@ -246,6 +260,7 @@ export const UserProvider = ({ children }: UserProviderProps) => {
 
         applyUserData(userData);
         setRepositories(reposData.repositories);
+        setFilteredRepositories(reposData.repositories);
         setLanguages(reposData.languages);
         setError("");
       } catch (error: unknown) {
@@ -268,6 +283,43 @@ export const UserProvider = ({ children }: UserProviderProps) => {
     [applyUserData, fetchUserData, getDataRepos],
   );
 
+  const searchRepos = (
+    filter: string,
+    value: string,
+    hasHomepage: boolean | null = null,
+  ) => {
+    const filteredRepos = repositories.filter((repo) => {
+      let matchesText = true;
+
+      if (value.trim()) {
+        switch (filter) {
+          case "Nome":
+            matchesText = repo.name.toLowerCase().includes(value.toLowerCase());
+            break;
+
+          case "Descrição":
+            matchesText =
+              repo.description?.toLowerCase().includes(value.toLowerCase()) ??
+              false;
+            break;
+
+          case "Linguagem":
+            matchesText = repo.language?.toLowerCase() === value.toLowerCase();
+            break;
+        }
+      }
+
+      const matchesHomepage =
+        hasHomepage === null ||
+        (hasHomepage ? Boolean(repo.homepage?.trim()) : !repo.homepage?.trim());
+
+      return matchesText && matchesHomepage;
+    });
+
+    setFilteredRepositories(filteredRepos);
+    return filteredRepos;
+  };
+
   useEffect(() => {
     activeRequestRef.current?.abort();
     const controller = new AbortController();
@@ -284,6 +336,7 @@ export const UserProvider = ({ children }: UserProviderProps) => {
 
         applyUserData(userData);
         setRepositories(reposData.repositories);
+        setFilteredRepositories(reposData.repositories);
         setLanguages(reposData.languages);
       } catch (error: unknown) {
         if (
@@ -347,6 +400,8 @@ export const UserProvider = ({ children }: UserProviderProps) => {
         setLanguages,
         repositories,
         setRepositories,
+        filteredRepositories,
+        searchRepos,
       }}
     >
       {children}

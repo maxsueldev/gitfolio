@@ -1,4 +1,3 @@
-import Container from "./Container";
 import { IoStarSharp } from "react-icons/io5";
 import { FaCodeFork } from "react-icons/fa6";
 
@@ -32,7 +31,7 @@ const CardProject = ({
   };
 
   const getTimeAgo = (date: string | null): string => {
-    if (!date) return "Sem atualização";
+    if (!date) return "sem atualização";
 
     const now = new Date();
     const updatedAt = new Date(date);
@@ -66,59 +65,75 @@ const CardProject = ({
   };
 
   return (
-    <Container>
-      <div className="p-6 my-4 bg-white rounded-2xl">
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-base text-accent font-bold wrap-break-words min-w-0">
-            {name}
-          </p>
+    <div className="w-full min-w-0 h-full p-5 md:p-6 bg-white rounded-2xl flex flex-col border border-border">
+      {/* Cabeçalho */}
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <p className="min-w-0 flex-1 text-base text-accent font-bold [overflow-wrap:anywhere]">
+          {name}
+        </p>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="px-2 text-sm rounded-2xl text-muted-foreground border border-border">
-              {visibility}
-            </span>
-            <div className="px-3 py-1 flex gap-1 items-center border border-border text-foreground text-xs rounded-md">
-              <IoStarSharp />
-              <span>Star {stargazers_count}</span>
-            </div>
-          </div>
-        </div>
+        <div className="flex items-center flex-wrap gap-2 shrink-0">
+          <span className="px-2 text-sm rounded-2xl text-muted-foreground border border-border">
+            {visibility}
+          </span>
 
-        <p className="my-2 text-sm text-muted-foreground">{description}</p>
-
-        <div className="mt-4 flex gap-6 items-center text-xs text-muted-foreground">
-          <div className="flex gap-1 items-center">
-            <div
-              className="w-3 h-3 rounded-full"
-              style={{
-                backgroundColor:
-                  languageColors[language?.toLowerCase() ?? ""] ?? "#94A3B8",
-              }}
-            ></div>
-            <p>{language}</p>
-          </div>
-          <div className="flex gap-1 items-center">
+          <div className="px-3 py-1 flex gap-1 items-center border border-border text-foreground text-xs rounded-md whitespace-nowrap">
             <IoStarSharp />
-            <p>{stargazers_count}</p>
+            <span>Star {stargazers_count}</span>
           </div>
-          <div className="flex gap-1 items-center">
-            <FaCodeFork />
-            <p>{forks_count}</p>
-          </div>
-        </div>
-
-        <div className="mt-3 text-xs flex flex-wrap justify-between">
-          {homepage && (
-            <a href={homepage} target="_blank" className="text-accent">
-              {homepage?.replace(/^https?:\/\/(www\.)?/, "").slice(0, 20)}...
-            </a>
-          )}
-          <p className="text-muted-foreground">
-            atualizado há {getTimeAgo(pushed_at)}
-          </p>
         </div>
       </div>
-    </Container>
+
+      {/* Descrição */}
+      <p className="my-2 text-sm text-muted-foreground break-words [overflow-wrap:anywhere]">
+        {description || "Sem descrição disponível."}
+      </p>
+
+      {/* Informações */}
+      <div className="mt-4 flex flex-wrap gap-6 items-center text-xs text-muted-foreground">
+        <div className="flex gap-1 items-center">
+          <div
+            className="w-3 h-3 rounded-full shrink-0"
+            style={{
+              backgroundColor:
+                languageColors[language?.toLowerCase() ?? ""] ?? "#94A3B8",
+            }}
+          />
+
+          <p>{language ?? "Não identificada"}</p>
+        </div>
+
+        <div className="flex gap-1 items-center">
+          <IoStarSharp />
+          <p>{stargazers_count}</p>
+        </div>
+
+        <div className="flex gap-1 items-center">
+          <FaCodeFork />
+          <p>{forks_count}</p>
+        </div>
+      </div>
+
+      {/* Homepage e atualização */}
+      <div className="mt-2 flex flex-wrap justify-between items-center gap-2 text-xs">
+        {homepage ? (
+          <a
+            href={homepage}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent max-w-full truncate"
+          >
+            {homepage?.replace(/^https?:\/\/(www\.)?/, "").slice(0, 20)}...
+          </a>
+        ) : (
+          <span />
+        )}
+
+        <p className="text-muted-foreground whitespace-nowrap">
+          atualizado {getTimeAgo(pushed_at)}
+        </p>
+      </div>
+    </div>
   );
 };
 

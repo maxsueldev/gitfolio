@@ -30,7 +30,7 @@ const ProfilePanel = () => {
   return (
     <Container>
       {error && (
-        <div className="py-2 mt-4 text-center bg-red-500">
+        <div className="py-2 mt-4 md:mt-6 text-center bg-red-500">
           <span className="text-sm text-white">{error}</span>
         </div>
       )}
@@ -42,8 +42,8 @@ const ProfilePanel = () => {
           </span>
         </div>
       ) : (
-        <div className="my-4 relative">
-          <div className="pt-4 pr-5 pb-10 bg-foreground/90 rounded-t-2xl">
+        <div className="my-4 md:my-6 relative">
+          <div className="pt-4 pr-5 pb-10 md:pb-8 bg-foreground/90 rounded-t-2xl border border-border">
             <div className="flex items-center justify-end gap-2">
               <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
               <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
@@ -51,90 +51,101 @@ const ProfilePanel = () => {
             </div>
           </div>
 
-          <>
-            <div className="px-6 pt-16 pb-6 bg-white rounded-b-xl">
-              <img
-                className="w-21 h-22 rounded-2xl absolute top-8 left-6"
-                src={photoUrl}
-                alt="Imagem de perfil do GitHub"
-              />
+          <div className="px-6 pt-16 pb-6 md:pt-6 md:px-9 bg-white rounded-b-xl border border-border">
+            <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] lg:gap-4 lg:items-start xl:grid-cols-1">
+              <div className="md:flex md:gap-4">
+                <img
+                  className="w-21 h-22 md:w-30 md:h-31 rounded-2xl absolute top-8 left-6 md:relative md:top-0 md:left-0"
+                  src={photoUrl}
+                  alt="Imagem de perfil do GitHub"
+                />
 
-              <h1 className="font-space-grotesk text-2xl font-bold">{name}</h1>
-              <p className="text-muted-foreground text-sm">@{login}</p>
-              <p className="my-2 text-sm">{bio}</p>
+                <div>
+                  <h1 className="font-space-grotesk text-2xl font-bold">
+                    {name}
+                  </h1>
+                  <p className="text-muted-foreground text-sm">@{login}</p>
+                  <p className="my-2 text-sm">{bio}</p>
 
-              {company && (
-                <div className="mt-2 flex gap-2 items-center text-muted-foreground text-sm">
-                  <MdWork /> <p>{company}</p>
-                </div>
-              )}
+                  {company && (
+                    <div className="mt-2 flex gap-2 items-center text-muted-foreground text-sm">
+                      <MdWork /> <p>{company}</p>
+                    </div>
+                  )}
 
-              {blog && (
-                <div className="mt-2 flex gap-2 items-center text-muted-foreground text-sm">
-                  <BiWorld />{" "}
-                  <a href={blog} target="_blank">
-                    Site pessoal
-                  </a>
-                </div>
-              )}
+                  {blog && (
+                    <div className="mt-2 flex gap-2 items-center text-sm text-muted-foreground">
+                      <BiWorld />
+                      <a href={blog} target="_blank" className="text-accent">
+                        Site pessoal
+                      </a>
+                    </div>
+                  )}
 
-              <div className="mt-3 border border-border rounded-xl grid grid-cols-3 grid-cols[1fr_1fr_1fr]">
-                <div className="py-2 text-center">
-                  <p className="font-space-grotesk text-lg font-bold">
-                    {publicRepos}
-                  </p>
-                  <p className="text-xs">repos</p>
-                </div>
-                <div className="py-2 text-center border-x border-muted">
-                  <p className="font-space-grotesk text-lg font-bold">
-                    {followers}
-                  </p>
-                  <p className="text-xs">seguidores</p>
-                </div>
-                <div className="py-2 text-center">
-                  <p className="font-space-grotesk text-lg font-bold">
-                    {following}
-                  </p>
-                  <p className="text-xs">seguindo</p>
+                  {location && (
+                    <div className="flex gap-2 items-center text-muted-foreground text-sm">
+                      <FaLocationDot /> <p>{location}</p>
+                    </div>
+                  )}
+                  {email && (
+                    <div className="flex gap-2 items-center text-muted-foreground text-sm">
+                      <MdMailOutline /> <p>{email}</p>
+                    </div>
+                  )}
+
+                  {twitterUsername && (
+                    <div className="flex gap-2 items-center text-muted-foreground text-sm">
+                      <FaTwitter /> <p>{twitterUsername}</p>
+                    </div>
+                  )}
                 </div>
               </div>
-              {location && (
-                <div className="mt-4 flex gap-2 items-center text-muted-foreground text-sm">
-                  <FaLocationDot /> <p>{location}</p>
-                </div>
-              )}
-              {email && (
-                <div className="flex gap-2 items-center text-muted-foreground text-sm">
-                  <MdMailOutline /> <p>{email}</p>
-                </div>
-              )}
-
-              {twitterUsername && (
-                <div className="flex gap-2 items-center text-muted-foreground text-sm">
-                  <FaTwitter /> <p>{twitterUsername}</p>
-                </div>
-              )}
-
-              <div className="mt-6">
-                <p className="mb-2 text-sm">TECNOLOGIAS</p>
-                <div className="flex flex-wrap gap-2 text-muted-foreground">
-                  {languages.map((language: ILanguage) => (
-                    <p className="px-3 py-1 text-foreground bg-muted text-xs rounded-xl">
-                      {language.name}
+              <div>
+                <div className="mt-6 lg:mt-0 border border-border rounded-xl grid grid-cols-3">
+                  <div className="py-2 text-center">
+                    <p className="font-space-grotesk text-lg font-bold">
+                      {publicRepos}
                     </p>
-                  ))}
+                    <p className="text-xs">repos</p>
+                  </div>
+                  <div className="py-2 text-center border-x border-muted">
+                    <p className="font-space-grotesk text-lg font-bold">
+                      {followers}
+                    </p>
+                    <p className="text-xs">seguidores</p>
+                  </div>
+                  <div className="py-2 text-center">
+                    <p className="font-space-grotesk text-lg font-bold">
+                      {following}
+                    </p>
+                    <p className="text-xs">seguindo</p>
+                  </div>
+                </div>
+
+                <div className="my-4">
+                  <p className="mb-2 text-sm">TECNOLOGIAS</p>
+                  <div className="flex flex-wrap gap-2 text-muted-foreground">
+                    {languages.map((language: ILanguage) => (
+                      <p
+                        key={language.name}
+                        className="px-3 py-1 text-foreground bg-muted text-xs rounded-xl"
+                      >
+                        {language.name}
+                      </p>
+                    ))}
+                  </div>
                 </div>
               </div>
-
-              <a
-                href={`https://github.com/${login}`}
-                target="_blank"
-                className="py-2 mt-4 rounded-xl text-sm w-full block bg-foreground text-white text-center"
-              >
-                Ver no GitHub
-              </a>
             </div>
-          </>
+
+            <a
+              href={`https://github.com/${login}`}
+              target="_blank"
+              className="py-2 mt-4 lg:mt-6 rounded-xl text-sm w-full lg:w-fit lg:px-8 lg:m-auto block bg-foreground text-white text-center"
+            >
+              Ver no GitHub
+            </a>
+          </div>
         </div>
       )}
     </Container>

@@ -13,8 +13,8 @@ const UserSearch = () => {
   };
 
   return (
-    <Container>
-      <div className="mt-4">
+    <Container className="lg:hidden">
+      <div className="mt-4 md:mt-6">
         <form className="flex gap-2" onSubmit={handleSubmit}>
           <Input
             placeholder="Buscar usuário"

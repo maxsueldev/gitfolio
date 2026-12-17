@@ -1,6 +1,6 @@
 import Header from "./components/Header";
 import ProfilePanel from "./components/ProfilePanel";
-import Projects from "./components/Project";
+import Projects from "./components/Projects";
 import ReposSearch from "./components/ReposSearch";
 import UserSearch from "./components/UserSearch";
 
@@ -9,9 +9,13 @@ function App() {
     <>
       <Header />
       <UserSearch />
-      <ProfilePanel />
-      <ReposSearch />
-      <Projects />
+      <div className="xl:grid xl:grid-cols-[0.85fr_1.15fr]">
+        <ProfilePanel />
+        <div>
+          <ReposSearch />
+          <Projects />
+        </div>
+      </div>
     </>
   );
 }
