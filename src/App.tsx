@@ -9,7 +9,7 @@ function App() {
     <>
       <Header />
       <UserSearch />
-      <div className="xl:grid xl:grid-cols-[0.85fr_1.15fr]">
+      <div className="xl:grid xl:grid-cols-[0.7fr_1.3fr] xl:pt-2">
         <ProfilePanel />
         <div>
           <ReposSearch />

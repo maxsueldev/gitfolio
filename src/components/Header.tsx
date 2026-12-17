@@ -17,7 +17,7 @@ const Header = () => {
   return (
     <header className="bg-foreground">
       <Container>
-        <div className="py-4 md:py-5 flex justify-between items-center">
+        <div className="py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 border-10 border-white rounded-full"></div>
             <p className="text-white text-md font-bold font-space-grotesk">

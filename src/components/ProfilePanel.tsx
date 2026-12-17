@@ -28,7 +28,7 @@ const ProfilePanel = () => {
   } = useUser();
 
   return (
-    <Container>
+    <Container className="xl:pr-3">
       {error && (
         <div className="py-2 mt-4 md:mt-6 text-center bg-red-500">
           <span className="text-sm text-white">{error}</span>

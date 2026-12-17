@@ -17,7 +17,7 @@ const ReposSearch = () => {
   };
 
   return (
-    <Container>
+    <Container className="xl:pl-3">
       <div className="p-6 my-4 md:my-6 md:px-9 bg-white rounded-2xl text-sm border border-border">
         <form className="flex flex-col gap-2" onSubmit={handleSubmit}>
           <Input
