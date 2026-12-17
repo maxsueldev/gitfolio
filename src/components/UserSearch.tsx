@@ -9,14 +9,7 @@ const UserSearch = () => {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    try {
-      await getDataUser(username);
-    } catch (error: unknown) {
-      error instanceof Error
-        ? error.message
-        : "Não foi possível buscar o usuário.";
-    }
+    await getDataUser(username);
   };
 
   return (
@@ -30,9 +23,9 @@ const UserSearch = () => {
           />
           <button
             type="submit"
-            className="py-1 px-3 bg-white border border-muted-foreground rounded-xl"
+            className="py-1 px-3 bg-white border border-border rounded-xl"
           >
-            "Buscar"
+            Buscar
           </button>
         </form>
       </div>

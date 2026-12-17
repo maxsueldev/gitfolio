@@ -5,8 +5,11 @@
   --color-foreground: #0d1117;
   --color-muted: #e8ecf1;
   --color-muted-foreground: #59636e;
+  --color-accent: #0969da;
+  --color-primary: #1f883d;
   --color-border: #d8dee4;
   --color-white: #ffffff;
+  --color-dot-blue: #3572a5;
 
   --font-inter: "Inter", sans-serif;
   --font-space-grotesk: "Space Grotesk", sans-serif;

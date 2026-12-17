@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
   type Dispatch,
   type ReactNode,
@@ -12,7 +13,29 @@ import type { ILanguage } from "../interface/ILanguage";
 const GITHUB_API_URL = "https://api.github.com";
 const DEFAULT_USERNAME = "maxsueldev";
 
+class GitHubApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+    this.name = "GitHubApiError";
+  }
+}
+
+const getErrorMessage = (error: unknown) => {
+  if (error instanceof GitHubApiError) {
+    if (error.status === 404) return "Usuário não encontrado";
+    if (error.status === 403) return "Limite da API do GitHub atingido";
+    return `Falha ao buscar dados do GitHub (${error.status})`;
+  }
+
+  return "Não foi possível conectar ao GitHub";
+};
+
 export interface IUserContext {
+  loading: boolean;
+  error: string;
   getDataUser: (username: string) => Promise<void>;
   name: string;
   setName: Dispatch<SetStateAction<string>>;
@@ -40,6 +63,8 @@ export interface IUserContext {
   setTwitterUsername: Dispatch<SetStateAction<string>>;
   languages: ILanguage[];
   setLanguages: Dispatch<SetStateAction<ILanguage[]>>;
+  repositories: IGitHubRepository[];
+  setRepositories: Dispatch<SetStateAction<IGitHubRepository[]>>;
 }
 
 interface GitHubUserData {
@@ -57,16 +82,56 @@ interface GitHubUserData {
   twitter_username: string | null;
 }
 
-interface GitHubRepository {
+export interface IGitHubRepository {
+  id: number;
   name: string;
+  description: string | null;
+  visibility: string;
+  stargazers_count: number;
   language: string | null;
+  forks_count: number;
+  homepage: string | null;
+  pushed_at: string | null;
 }
+
+interface GitHubReposData {
+  repositories: IGitHubRepository[];
+  languages: ILanguage[];
+}
+
+const getLanguages = (repositories: IGitHubRepository[]): ILanguage[] => {
+  const languageCounts: Record<string, number> = {};
+
+  repositories.forEach((repo) => {
+    if (!repo.language) return;
+
+    languageCounts[repo.language] = (languageCounts[repo.language] || 0) + 1;
+  });
+
+  const total = Object.values(languageCounts).reduce(
+    (sum, count) => sum + count,
+    0,
+  );
+
+  if (total === 0) return [];
+
+  return Object.entries(languageCounts)
+    .map(([name, count]) => ({
+      name,
+      count,
+    }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 9);
+};
 
 interface UserProviderProps {
   children: ReactNode;
 }
 
 export const UserProvider = ({ children }: UserProviderProps) => {
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const activeRequestRef = useRef<AbortController | null>(null);
   const [name, setName] = useState("");
   const [login, setLogin] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
@@ -81,20 +146,26 @@ export const UserProvider = ({ children }: UserProviderProps) => {
   const [twitterUsername, setTwitterUsername] = useState("");
 
   const [languages, setLanguages] = useState<ILanguage[]>([]);
+  const [repositories, setRepositories] = useState<IGitHubRepository[]>([]);
 
-  const fetchUserData = useCallback(async (username: string) => {
-    const response = await fetch(
-      `${GITHUB_API_URL}/users/${encodeURIComponent(username)}`,
-    );
-
-    if (!response.ok) {
-      throw new Error(
-        `Falha ao buscar usuário (${response.status} ${response.statusText})`,
+  const fetchUserData = useCallback(
+    async (username: string, signal: AbortSignal) => {
+      const response = await fetch(
+        `${GITHUB_API_URL}/users/${encodeURIComponent(username)}`,
+        { signal },
       );
-    }
 
-    return (await response.json()) as GitHubUserData;
-  }, []);
+      if (!response.ok) {
+        throw new GitHubApiError(
+          response.status,
+          `Falha ao buscar usuário (${response.status} ${response.statusText})`,
+        );
+      }
+
+      return (await response.json()) as GitHubUserData;
+    },
+    [],
+  );
 
   const applyUserData = useCallback((data: GitHubUserData) => {
     setName(data.name ?? "");
@@ -111,25 +182,27 @@ export const UserProvider = ({ children }: UserProviderProps) => {
     setTwitterUsername(data.twitter_username ?? "");
   }, []);
 
-  const getBestTechnologies = useCallback(
-    async (username: string): Promise<ILanguage[]> => {
-      const repositories: GitHubRepository[] = [];
+  const getDataRepos = useCallback(
+    async (username: string, signal: AbortSignal): Promise<GitHubReposData> => {
+      const repositories: IGitHubRepository[] = [];
 
       let page = 1;
       let hasMoreRepositories = true;
 
       while (hasMoreRepositories) {
         const response = await fetch(
-          `${GITHUB_API_URL}/users/${encodeURIComponent(username)}/repos?per_page=100&page=${page}`,
+          `${GITHUB_API_URL}/users/${encodeURIComponent(username)}/repos?per_page=10&page=${page}`,
+          { signal },
         );
 
         if (!response.ok) {
-          throw new Error(
+          throw new GitHubApiError(
+            response.status,
             `Falha ao buscar repositórios (${response.status} ${response.statusText})`,
           );
         }
 
-        const data = (await response.json()) as GitHubRepository[];
+        const data = (await response.json()) as IGitHubRepository[];
 
         repositories.push(...data);
 
@@ -137,81 +210,114 @@ export const UserProvider = ({ children }: UserProviderProps) => {
         page++;
       }
 
-      const languageCounts: Record<string, number> = {};
-
-      repositories.forEach((repo) => {
-        if (!repo.language) return;
-
-        languageCounts[repo.language] =
-          (languageCounts[repo.language] || 0) + 1;
-      });
-
-      const total = Object.values(languageCounts).reduce(
-        (sum, count) => sum + count,
-        0,
-      );
-
-      if (total === 0) return [];
-
-      return Object.entries(languageCounts)
-        .map(([name, count]) => ({
-          name,
-          count,
-          percentage: Number(((count / total) * 100).toFixed(1)),
-        }))
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 9);
+      return {
+        repositories,
+        languages: getLanguages(repositories),
+      };
     },
     [],
   );
 
   const getDataUser = useCallback(
     async (username: string) => {
-      const [userData, bestTechnologies] = await Promise.all([
-        fetchUserData(username),
-        getBestTechnologies(username),
-      ]);
+      const normalizedUsername = username.trim();
+      activeRequestRef.current?.abort();
+      activeRequestRef.current = null;
 
-      applyUserData(userData);
-      setLanguages(bestTechnologies);
+      if (!normalizedUsername) {
+        setLoading(false);
+        setError("Digite um usuário do GitHub");
+        return;
+      }
+
+      const controller = new AbortController();
+      activeRequestRef.current = controller;
+
+      setLoading(true);
+      setError("");
+
+      try {
+        const [userData, reposData] = await Promise.all([
+          fetchUserData(normalizedUsername, controller.signal),
+          getDataRepos(normalizedUsername, controller.signal),
+        ]);
+
+        if (activeRequestRef.current !== controller) return;
+
+        applyUserData(userData);
+        setRepositories(reposData.repositories);
+        setLanguages(reposData.languages);
+        setError("");
+      } catch (error: unknown) {
+        if (
+          controller.signal.aborted ||
+          activeRequestRef.current !== controller
+        ) {
+          return;
+        }
+
+        setError(getErrorMessage(error));
+        console.error(error);
+      } finally {
+        if (activeRequestRef.current === controller) {
+          activeRequestRef.current = null;
+          setLoading(false);
+        }
+      }
     },
-    [applyUserData, fetchUserData, getBestTechnologies],
+    [applyUserData, fetchUserData, getDataRepos],
   );
 
   useEffect(() => {
-    let cancelled = false;
+    activeRequestRef.current?.abort();
+    const controller = new AbortController();
+    activeRequestRef.current = controller;
 
     const loadDefaultUser = async () => {
       try {
-        const [userData, bestTechnologies] = await Promise.all([
-          fetchUserData(DEFAULT_USERNAME),
-          getBestTechnologies(DEFAULT_USERNAME),
+        const [userData, reposData] = await Promise.all([
+          fetchUserData(DEFAULT_USERNAME, controller.signal),
+          getDataRepos(DEFAULT_USERNAME, controller.signal),
         ]);
 
-        if (cancelled) return;
+        if (activeRequestRef.current !== controller) return;
 
         applyUserData(userData);
-        setLanguages(bestTechnologies);
+        setRepositories(reposData.repositories);
+        setLanguages(reposData.languages);
       } catch (error: unknown) {
-        if (cancelled) return;
+        if (
+          controller.signal.aborted ||
+          activeRequestRef.current !== controller
+        ) {
+          return;
+        }
 
-        console.error(
-          "Erro ao carregar o usuário padrão e suas tecnologias:",
-          error,
-        );
+        setError(getErrorMessage(error));
+        console.error("Erro ao carregar o usuário padrão:", error);
+      } finally {
+        if (activeRequestRef.current === controller) {
+          activeRequestRef.current = null;
+          setLoading(false);
+        }
       }
     };
 
     void loadDefaultUser();
 
     return () => {
-      cancelled = true;
+      controller.abort();
+      if (activeRequestRef.current === controller) {
+        activeRequestRef.current = null;
+      }
     };
-  }, [applyUserData, fetchUserData, getBestTechnologies]);
+  }, [applyUserData, fetchUserData, getDataRepos]);
 
   return (
     <UserContext.Provider
       value={{
+        loading,
+        error,
         getDataUser,
         name,
         setName,
@@ -239,6 +345,8 @@ export const UserProvider = ({ children }: UserProviderProps) => {
         setTwitterUsername,
         languages,
         setLanguages,
+        repositories,
+        setRepositories,
       }}
     >
       {children}
