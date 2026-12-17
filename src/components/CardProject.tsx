@@ -3,6 +3,7 @@ import { FaCodeFork } from "react-icons/fa6";
 
 interface ICardProjectProps {
   name: string;
+  html_url: string;
   description: string | null;
   visibility: string;
   stargazers_count: number;
@@ -14,6 +15,7 @@ interface ICardProjectProps {
 
 const CardProject = ({
   name,
+  html_url,
   description,
   visibility,
   stargazers_count,
@@ -68,9 +70,13 @@ const CardProject = ({
     <div className="w-full min-w-0 h-full p-5 md:p-6 bg-white rounded-2xl flex flex-col border border-border">
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <p className="min-w-0 flex-1 text-base text-accent font-bold [overflow-wrap:anywhere]">
+        <a
+          href={html_url}
+          target="_blank"
+          className="min-w-0 flex-1 text-base text-accent font-bold [overflow-wrap:anywhere]"
+        >
           {name}
-        </p>
+        </a>
 
         <div className="flex items-center flex-wrap gap-2 shrink-0">
           <span className="px-2 text-sm rounded-2xl text-muted-foreground border border-border">

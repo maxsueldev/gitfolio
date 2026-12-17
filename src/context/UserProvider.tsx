@@ -91,6 +91,7 @@ interface GitHubUserData {
 export interface IGitHubRepository {
   id: number;
   name: string;
+  html_url: string;
   description: string | null;
   visibility: string;
   stargazers_count: number;
