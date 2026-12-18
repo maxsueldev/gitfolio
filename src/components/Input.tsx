@@ -5,6 +5,7 @@ interface IInputProps {
   onChange: React.ChangeEventHandler<HTMLInputElement>;
 }
 
+// Input usado para buscar usuário e buscar projeto(s)
 const Input = ({ placeholder, value, className, onChange }: IInputProps) => {
   return (
     <input

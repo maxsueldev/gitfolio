@@ -24,6 +24,7 @@ const CardProject = ({
   homepage,
   pushed_at,
 }: ICardProjectProps) => {
+  // Cada linguagem principal do projeto tem um dot ao lado com a cor específica
   const languageColors: Record<string, string> = {
     html: "#E34F26",
     javascript: "#F7DF1E",
@@ -32,6 +33,7 @@ const CardProject = ({
     php: "#777BB4",
   };
 
+  // Transforma o tempo de ultima modificação em "Atualizado há x dias/meses/anos"
   const getTimeAgo = (date: string | null): string => {
     if (!date) return "sem atualização";
 
@@ -68,8 +70,8 @@ const CardProject = ({
 
   return (
     <div className="w-full min-w-0 h-full p-5 md:p-6 bg-white rounded-2xl flex flex-col border border-border">
-      {/* Cabeçalho */}
       <div className="flex flex-wrap items-start justify-between gap-2">
+        {/* Nome do projeto */}
         <a
           href={html_url}
           target="_blank"
@@ -78,11 +80,13 @@ const CardProject = ({
           {name}
         </a>
 
+        {/* Visibilidade (Só exibe os projetos públicos - public) */}
         <div className="flex items-center flex-wrap gap-2 shrink-0">
           <span className="px-2 text-sm rounded-2xl text-muted-foreground border border-border">
             {visibility}
           </span>
 
+          {/* Quantidade de estrelas */}
           <div className="px-3 py-1 flex gap-1 items-center border border-border text-foreground text-xs rounded-md whitespace-nowrap">
             <IoStarSharp />
             <span>Star {stargazers_count}</span>
@@ -95,9 +99,10 @@ const CardProject = ({
         {description || "Sem descrição disponível."}
       </p>
 
-      {/* Informações */}
+      {/* Informações (linguagem, estrelas e forks) */}
       <div className="mt-4 flex flex-wrap gap-6 items-center text-xs text-muted-foreground">
         <div className="flex gap-1 items-center">
+          {/* Dot colorido de acordo com a linguagem */}
           <div
             className="w-3 h-3 rounded-full shrink-0"
             style={{
@@ -106,14 +111,17 @@ const CardProject = ({
             }}
           />
 
+          {/* Linguagem principal do projeto */}
           <p>{language ?? "Não identificada"}</p>
         </div>
 
+        {/* Quantidade de estrelas */}
         <div className="flex gap-1 items-center">
           <IoStarSharp />
           <p>{stargazers_count}</p>
         </div>
 
+        {/* Quantidade de forks */}
         <div className="flex gap-1 items-center">
           <FaCodeFork />
           <p>{forks_count}</p>

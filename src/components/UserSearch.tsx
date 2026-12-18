@@ -7,6 +7,7 @@ const UserSearch = () => {
   const { getDataUser } = useUser();
   const [username, setUsername] = useState("");
 
+  // Faz uma requisição a API para pegar os dados do usuario, setar e passar pro contexto de usuário
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     await getDataUser(username);

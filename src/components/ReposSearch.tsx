@@ -9,8 +9,10 @@ const ReposSearch = () => {
   const [filterSelected, setFilterSelected] = useState("Nome");
   const [hasHomepage, setHasHomepage] = useState<boolean | null>(null);
 
+  // Lista de filtros para busca de projeto(s)
   const filters = ["Nome", "Descrição", "Linguagem"];
 
+  // Faz a busca dos projetos, sem requisição a API, já pelos projetos obtidos
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     searchRepos(filterSelected, value, hasHomepage);
